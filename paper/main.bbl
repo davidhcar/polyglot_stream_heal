@@ -29,18 +29,32 @@ Noam Chomsky and Marcel~P. Sch{\"u}tzenberger.
 \newblock In {\em Computer Programming and Formal Systems}, pages 118--161.
   North-Holland, 1963.
 
+\bibitem{diekmann2020dont}
+Lukas Diekmann and Laurence Tratt.
+\newblock Don't panic! {Better}, fewer, syntax errors for {LR} parsers.
+\newblock In {\em 34th European Conference on Object-Oriented Programming
+  (ECOOP)}, volume 166 of {\em LIPIcs}, pages 6:1--6:32, 2020.
+
 \bibitem{dong2024xgrammar}
 Yixin Dong, Charlie~F. Ruan, Yaxing Cai, Ruihang Lai, Ziyi Xu, Yilong Zhao, and
   Tianqi Chen.
 \newblock {XGrammar}: Flexible and efficient structured generation engine for
   {Large} {Language} {Models}.
-\newblock {\em arXiv preprint arXiv:2411.15100}, 2024.
+\newblock In {\em Proceedings of Machine Learning and Systems (MLSys)},
+  volume~7, 2025.
 
 \bibitem{fischer1980locally}
 Charles~N. Fischer, Donn~R. Milton, and Sam~B. Quiring.
 \newblock Locally least-cost {LR} error repair.
 \newblock {\em ACM Transactions on Programming Languages and Systems},
   2(2):233--263, 1980.
+
+\bibitem{haas2017bringing}
+Andreas Haas, Andreas Rossberg, Derek~L. Schuff, Ben~L. Titzer, Michael Holman,
+  Dan Gohman, Luke Wagner, Alon Zakai, and J.~F. Bastien.
+\newblock Bringing the web up to speed with {WebAssembly}.
+\newblock In {\em Proceedings of the 38th ACM SIGPLAN Conference on Programming
+  Language Design and Implementation (PLDI)}, pages 185--200, 2017.
 
 \bibitem{hopcroft2006automata}
 John~E. Hopcroft, Rajeev Motwani, and Jeffrey~D. Ullman.
@@ -60,6 +74,13 @@ Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
 \newblock In {\em Proceedings of the 29th Symposium on Operating Systems
   Principles (SOSP)}, pages 611--626, 2023.
 
+\bibitem{moody2009physics}
+Daniel~L. Moody.
+\newblock The ``{Physics}'' of notations: Toward a scientific basis for
+  constructing visual notations in software engineering.
+\newblock {\em IEEE Transactions on Software Engineering}, 35(6):756--779,
+  2009.
+
 \bibitem{sipser2012introduction}
 Michael Sipser.
 \newblock {\em Introduction to the Theory of Computation}.
@@ -68,18 +89,20 @@ Michael Sipser.
 \bibitem{ugare2024syncode}
 Shubham Ugare, Tarun Suresh, Hangoo Kang, Sasa Misailovic, and Gagandeep Singh.
 \newblock {SynCode}: {LLM} generation with grammar augmentation.
-\newblock {\em arXiv preprint arXiv:2403.01632}, 2024.
+\newblock {\em Transactions on Machine Learning Research (TMLR)}, 2024.
 
-\bibitem{willard2023efficient}
-Brandon~T. Willard and R{\'e}mi Louf.
-\newblock Efficient guided generation for {Large} {Language} {Models}.
-\newblock {\em arXiv preprint arXiv:2307.09702}, 2023.
+\bibitem{wagner1998efficient}
+Tim~A. Wagner and Susan~L. Graham.
+\newblock Efficient and flexible incremental parsing.
+\newblock {\em ACM Transactions on Programming Languages and Systems (TOPLAS)},
+  20(5):980--1013, 1998.
 
 \bibitem{zheng2024sglang}
 Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody~Hao
   Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph~E. Gonzalez, Clark
   Barrett, and Ying Sheng.
 \newblock {SGLang}: Efficient execution of structured language model programs.
-\newblock {\em arXiv preprint arXiv:2312.07104}, 2024.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  volume~37, pages 62557--62583, 2024.
 
 \end{thebibliography}
