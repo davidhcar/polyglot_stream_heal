@@ -14,15 +14,24 @@
 
 ## What's New in `v1.1.0`: Frontier LLM SSE Stream Extraction
 
-Feed raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control events, `thinking_delta`, `thought: true`, and `[DONE]` are skipped automatically):
+Feed raw Server-Sent Event lines directly from **OpenAI Chat Completions** (+ `vLLM`/`SGLang`/`Ollama`), **OpenAI Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), and **Google Gemini `alt=sse`** (auto-skipping `thought: true`):
 
 ```ts
 import { WasmTransducer } from "polyglot-stream-heal";
 
 const tx = new WasmTransducer();
-tx.pushSseLine('data: {"choices":[{"delta":{"content":"```json\\n{\\"ok\\":true,\\"vals\\":[1,2"}}]}');
+// 1. OpenAI Chat Completions (and vLLM / SGLang / LiteLLM / Ollama)
+tx.pushSseLine('data: {"choices":[{"delta":{"content":"```json\\n{\\"openai\\":true,"}}]}');
+// 2. OpenAI Responses API
+tx.pushSseLine('data: {"type":"response.output_text.delta","delta":"\\"responses\\":true,"}');
+// 3. Anthropic Messages API (thinking_delta is skipped automatically)
+tx.pushSseLine('data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hidden"}}');
+tx.pushSseLine('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"\\"anthropic\\":true,"}}');
+// 4. Google Gemini alt=sse (thought:true parts are skipped automatically)
+tx.pushSseLine('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"skip"},{"text":"\\"gemini\\":[1,2"}]}}]}');
 tx.pushSseLine("data: [DONE]");
 console.log(tx.snapshotMarkdown());
+tx.free();
 ```
 
 ---

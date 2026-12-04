@@ -15,14 +15,22 @@
 
 ## What's New in `v1.1.0`: Frontier LLM SSE Stream Extraction & Static Type Stubs (`.pyi`)
 
-Pipe raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control frames, `thinking_delta`, `thought: true`, and `[DONE]` are handled automatically), with full PEP 561 `.pyi` IDE autocomplete:
+Pipe raw Server-Sent Event lines directly from **OpenAI Chat Completions** (+ `vLLM`/`SGLang`/`Ollama`), **OpenAI Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), and **Google Gemini `alt=sse`** (auto-skipping `thought: true`), with full PEP 561 `.pyi` IDE autocomplete:
 
 ```python
 import polyglot_stream_heal as psh
 
 tx = psh.IncrementalTransducer()
-tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"```json\\n{\\"score\\":99"}}')
-tx.push_sse_line('data: {"type":"message_stop"}')
+# 1. OpenAI Chat Completions (and vLLM / SGLang / LiteLLM / Ollama)
+tx.push_sse_line('data: {"choices":[{"delta":{"content":"```json\\n{\\"openai\\":true,"}}]}')
+# 2. OpenAI Responses API
+tx.push_sse_line('data: {"type":"response.output_text.delta","delta":"\\"responses\\":true,"}')
+# 3. Anthropic Messages API (thinking_delta is skipped automatically)
+tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hidden"}}')
+tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"\\"anthropic\\":true,"}}')
+# 4. Google Gemini alt=sse (thought:true parts are skipped automatically)
+tx.push_sse_line('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"skip"},{"text":"\\"gemini\\":[1,2"}]}}]}')
+tx.push_sse_line('data: [DONE]')
 print(tx.snapshot_markdown())
 ```
 

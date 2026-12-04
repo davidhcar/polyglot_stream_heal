@@ -15,13 +15,21 @@
 
 ## What's New in `v1.1.0`: Frontier LLM SSE Stream Extraction & CLI (`polyglot-heal`)
 
-Feed raw Server-Sent Event lines directly from **OpenAI Chat Completions / Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), **Google Gemini `alt=sse`** (auto-skipping `thought: true`), or OpenAI-compatible `vLLM` / `SGLang` servers:
+Feed raw Server-Sent Event lines directly from **OpenAI Chat Completions** (+ `vLLM`/`SGLang`/`Ollama`), **OpenAI Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), and **Google Gemini `alt=sse`** (auto-skipping `thought: true`):
 
 ```rust
 use polyglot_stream_heal::{IncrementalTransducer, TransducerConfig};
 
 let mut tx = IncrementalTransducer::new(TransducerConfig::default());
-tx.push_sse_line(r#"data: {"choices":[{"delta":{"content":"```json\n{\"status\":\"ok\",\"items\":[1,2"}}]}"#);
+// 1. OpenAI Chat Completions (and vLLM / SGLang / LiteLLM / Ollama)
+tx.push_sse_line(r#"data: {"choices":[{"delta":{"content":"```json\n{\"openai\":true,"}}]}"#);
+// 2. OpenAI Responses API
+tx.push_sse_line(r#"data: {"type":"response.output_text.delta","delta":"\"responses\":true,"}"#);
+// 3. Anthropic Messages API (thinking_delta is skipped automatically)
+tx.push_sse_line(r#"data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hidden"}}"#);
+tx.push_sse_line(r#"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"\"anthropic\":true,"}}"#);
+// 4. Google Gemini alt=sse (thought:true parts are skipped automatically)
+tx.push_sse_line(r#"data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"skip"},{"text":"\"gemini\":[1,2"}]}}]}"#);
 tx.push_sse_line("data: [DONE]");
 println!("{}", tx.snapshot().reconstructed_markdown);
 ```
@@ -29,7 +37,7 @@ println!("{}", tx.snapshot().reconstructed_markdown);
 Or pipe truncated SSE streams directly from the command line:
 
 ```bash
-cat openai_stream.sse | polyglot-heal --sse
+cat frontier_stream.sse | polyglot-heal --sse
 ```
 
 ---

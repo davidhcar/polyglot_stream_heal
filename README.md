@@ -20,19 +20,54 @@
 
 ## What's New in `v1.1.0`: Frontier LLM SSE Stream Extraction, CLI & Python Type Stubs
 
-Feed raw Server-Sent Event (`data: ...`) lines directly from **OpenAI Chat Completions / Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), **Google Gemini `alt=sse`** (auto-skipping `thought: true`), or OpenAI-compatible `vLLM` / `SGLang` servers—available identically in Rust (`push_sse_line`), Python (`push_sse_line`, now with PEP 561 `.pyi` type stubs), JS/WASM (`pushSseLine`), and the `polyglot-heal` CLI:
+Feed raw Server-Sent Event (`data: ...`) lines directly from **OpenAI Chat Completions** (+ `vLLM`/`SGLang`/`LiteLLM`/`Ollama`), **OpenAI Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), and **Google Gemini `alt=sse`** (auto-skipping `thought: true`)—compiled from one Rust core into **Rust**, **Python (`PyO3` + `.pyi` stubs)**, **JavaScript/TypeScript (WASM)**, and the **`polyglot-heal` CLI**:
 
+**Python (`pip install -U polyglot-stream-heal`):**
 ```python
 import polyglot_stream_heal as psh
 
 tx = psh.IncrementalTransducer()
-tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"```json\\n{\\"score\\":99"}}')
-tx.push_sse_line('data: {"type":"message_stop"}')
-print(tx.snapshot_markdown())
+# 1. OpenAI Chat Completions (and vLLM / SGLang / Ollama)
+tx.push_sse_line('data: {"choices":[{"delta":{"content":"```json\\n{\\"provider\\":\\"openai\\","}}]}')
+# 2. OpenAI Responses API
+tx.push_sse_line('data: {"type":"response.output_text.delta","delta":"\\"responses\\":true,"}')
+# 3. Anthropic Messages API (thinking_delta is skipped automatically)
+tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hidden"}}')
+tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"\\"anthropic\\":true,"}}')
+# 4. Google Gemini alt=sse (thought:true parts are skipped automatically)
+tx.push_sse_line('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"skip"},{"text":"\\"gemini\\":[1,2"}]}}]}')
+tx.push_sse_line('data: [DONE]')
+print(tx.snapshot_markdown())  # -> valid healed JSON block across all 4 streams
 ```
 
+**JavaScript / TypeScript (`npm i polyglot-stream-heal`):**
+```ts
+import { WasmTransducer } from "polyglot-stream-heal";
+
+const tx = new WasmTransducer();
+tx.pushSseLine('data: {"choices":[{"delta":{"content":"```json\\n{\\"openai\\":true,"}}]}');
+tx.pushSseLine('data: {"type":"response.output_text.delta","delta":"\\"responses\\":true,"}');
+tx.pushSseLine('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"\\"anthropic\\":true,"}}');
+tx.pushSseLine('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"skip"},{"text":"\\"gemini\\":[1,2"}]}}]}');
+tx.pushSseLine("data: [DONE]");
+console.log(tx.snapshotMarkdown());
+tx.free();
+```
+
+**Rust (`cargo add polyglot-stream-heal`) & CLI (`polyglot-heal --sse`):**
+```rust
+use polyglot_stream_heal::{IncrementalTransducer, TransducerConfig};
+
+let mut tx = IncrementalTransducer::new(TransducerConfig::default());
+tx.push_sse_line(r#"data: {"choices":[{"delta":{"content":"```json\n{\"openai\":true,"}}]}"#);
+tx.push_sse_line(r#"data: {"type":"response.output_text.delta","delta":"\"responses\":true,"}"#);
+tx.push_sse_line(r#"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"\"anthropic\":true,"}}"#);
+tx.push_sse_line(r#"data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"skip"},{"text":"\"gemini\":[1,2"}]}}]}"#);
+tx.push_sse_line("data: [DONE]");
+println!("{}", tx.snapshot().reconstructed_markdown);
+```
 ```bash
-cat openai_stream.sse | polyglot-heal --sse
+cat frontier_stream.sse | polyglot-heal --sse
 ```
 
 See [`CHANGELOG.md`](CHANGELOG.md) for full `v1.1.0` details.
