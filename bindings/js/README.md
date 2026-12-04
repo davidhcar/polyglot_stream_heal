@@ -62,3 +62,17 @@ Input : <div class="widget"><script>function calc(x) { const s = "live_value
 Healed: <div class="widget"><script>function calc(x) { const s = "live_value"}
 </script></div>
 ```
+
+
+### New in `v1.1.0`: Frontier LLM SSE Stream Extraction
+
+Feed raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control events, `thinking_delta`, and `[DONE]` are skipped automatically):
+
+```ts
+import { WasmTransducer } from "polyglot-stream-heal";
+
+const tx = new WasmTransducer();
+tx.pushSseLine('data: {"choices":[{"delta":{"content":"```json\\n{\\"ok\\":true,\\"vals\\":[1,2"}}]}');
+tx.pushSseLine("data: [DONE]");
+console.log(tx.snapshotMarkdown());
+```

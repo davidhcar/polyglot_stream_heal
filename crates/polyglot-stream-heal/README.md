@@ -83,3 +83,23 @@ Healed: {"tool":"query_metrics","arguments":"{\"service\":\"gateway\",\"quantile
 === 3. Cardinality-Bounded Wide Table Partitioning (max_cols = 4) ===
 {"layout":"adaptive_vertical_stack","partitioned":true,"sections":[{"columns":["System","TrackA","TrackB","TrackC"],"partitionIndex":1,"partitionTotal":2,"rows":[["HM-PDT","100%","100%","100%"]],"title":"Engine Matrix (Part 1/2)"},{"columns":["System","Overall","p50_us","p99_us"],"partitionIndex":2,"partitionTotal":2,"rows":[["HM-PDT","100%","6.4","63.7"]],"title":"Engine Matrix (Part 2/2)"}]}
 ```
+
+
+### New in `v1.1.0`: Frontier LLM SSE Stream Extraction & CLI (`polyglot-heal`)
+
+Feed raw Server-Sent Event lines directly from **OpenAI Chat Completions / Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), **Google Gemini `alt=sse`** (auto-skipping `thought: true`), or OpenAI-compatible `vLLM` / `SGLang` servers:
+
+```rust
+use polyglot_stream_heal::{IncrementalTransducer, TransducerConfig};
+
+let mut tx = IncrementalTransducer::new(TransducerConfig::default());
+tx.push_sse_line(r#"data: {"choices":[{"delta":{"content":"```json\n{\"status\":\"ok\",\"items\":[1,2"}}]}"#);
+tx.push_sse_line("data: [DONE]");
+println!("{}", tx.snapshot().reconstructed_markdown);
+```
+
+Or pipe truncated SSE streams directly from the command line:
+
+```bash
+cat openai_stream.sse | polyglot-heal --sse
+```
