@@ -8,7 +8,22 @@
 
 - **Author:** **David Charles Michael** (`davidchar@gmail.com` | [ORCID: `0009-0007-8679-6941`](https://orcid.org/0009-0007-8679-6941))
 - **License:** MIT
-- **Zero-Dependency WebAssembly (`181.5 KB` `.wasm`, `85 KB` gzipped):** Compiled from Rust via `wasm-bindgen` with full TypeScript `.d.ts` type declarations and zero `preinstall`/`postinstall` scripts (100% compliant with strict npm v12 install-time security). Designed for Next.js, Vercel AI SDK, LangChain.js, Edge Workers, and browser streaming UIs.
+- **Zero-Dependency WebAssembly (`185 KB` `.wasm`, `87 KB` gzipped):** Compiled from Rust via `wasm-bindgen` with full TypeScript `.d.ts` type declarations and zero `preinstall`/`postinstall` scripts (100% compliant with strict npm v12 install-time security). Designed for Next.js, Vercel AI SDK, LangChain.js, Edge Workers, and browser streaming UIs.
+
+---
+
+## What's New in `v1.1.0`: Frontier LLM SSE Stream Extraction
+
+Feed raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control events, `thinking_delta`, `thought: true`, and `[DONE]` are skipped automatically):
+
+```ts
+import { WasmTransducer } from "polyglot-stream-heal";
+
+const tx = new WasmTransducer();
+tx.pushSseLine('data: {"choices":[{"delta":{"content":"```json\\n{\\"ok\\":true,\\"vals\\":[1,2"}}]}');
+tx.pushSseLine("data: [DONE]");
+console.log(tx.snapshotMarkdown());
+```
 
 ---
 
@@ -61,18 +76,4 @@ Healed Payload : {"layout":"adaptive_vertical_stack","partitioned":true,"section
 Input : <div class="widget"><script>function calc(x) { const s = "live_value
 Healed: <div class="widget"><script>function calc(x) { const s = "live_value"}
 </script></div>
-```
-
-
-### New in `v1.1.0`: Frontier LLM SSE Stream Extraction
-
-Feed raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control events, `thinking_delta`, and `[DONE]` are skipped automatically):
-
-```ts
-import { WasmTransducer } from "polyglot-stream-heal";
-
-const tx = new WasmTransducer();
-tx.pushSseLine('data: {"choices":[{"delta":{"content":"```json\\n{\\"ok\\":true,\\"vals\\":[1,2"}}]}');
-tx.pushSseLine("data: [DONE]");
-console.log(tx.snapshotMarkdown());
 ```

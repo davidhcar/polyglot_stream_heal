@@ -13,6 +13,21 @@
 
 ---
 
+## What's New in `v1.1.0`: Frontier LLM SSE Stream Extraction & Static Type Stubs (`.pyi`)
+
+Pipe raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control frames, `thinking_delta`, `thought: true`, and `[DONE]` are handled automatically), with full PEP 561 `.pyi` IDE autocomplete:
+
+```python
+import polyglot_stream_heal as psh
+
+tx = psh.IncrementalTransducer()
+tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"```json\\n{\\"score\\":99"}}')
+tx.push_sse_line('data: {"type":"message_stop"}')
+print(tx.snapshot_markdown())
+```
+
+---
+
 ## 1. Installation
 
 ```bash
@@ -59,18 +74,4 @@ flowchart TD
   subgraph sg_Shard_A__Primary__US ["Shard_A (Primary: US-East)"]
   N1["Compute O(f(g(x)))"] -->|rpc| N2[("Ledger (v2)")]
   end
-```
-
-
-### New in `v1.1.0`: Frontier LLM SSE Stream Extraction & Static Type Stubs (`.pyi`)
-
-Pipe raw Server-Sent Event lines directly from **OpenAI**, **Anthropic**, **Google Gemini**, or **vLLM / SGLang** streams (control frames, `thinking_delta`, and `[DONE]` are handled automatically):
-
-```python
-import polyglot_stream_heal as psh
-
-tx = psh.IncrementalTransducer()
-tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"```json\\n{\\"score\\":99"}}')
-tx.push_sse_line('data: {"type":"message_stop"}')
-print(tx.snapshot_markdown())
 ```
