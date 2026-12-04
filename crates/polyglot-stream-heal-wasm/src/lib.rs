@@ -1,5 +1,6 @@
 use polyglot_stream_heal::{
-    heal_html as core_heal_html, heal_json as core_heal_json, heal_mermaid as core_heal_mermaid,
+    extract_sse_delta as core_extract_sse_delta, heal_html as core_heal_html,
+    heal_json as core_heal_json, heal_mermaid as core_heal_mermaid,
     heal_stream as core_heal_stream, partition_visual_spec as core_partition,
     IncrementalTransducer, TransducerConfig,
 };
@@ -37,6 +38,11 @@ impl WasmTransducer {
     #[wasm_bindgen(js_name = pushBytes)]
     pub fn push_bytes(&mut self, bytes: &[u8]) {
         self.inner.push_bytes(bytes);
+    }
+
+    #[wasm_bindgen(js_name = pushSseLine)]
+    pub fn push_sse_line(&mut self, line: &str) -> Option<String> {
+        self.inner.push_sse_line(line).into_string()
     }
 
     #[wasm_bindgen(js_name = snapshotJson)]
@@ -82,6 +88,11 @@ pub fn partition_visual_spec(
     max_chart_bars: usize,
 ) -> Result<String, JsValue> {
     core_partition(raw_json, max_table_cols, max_chart_bars).map_err(|e| JsValue::from_str(&e))
+}
+
+#[wasm_bindgen(js_name = extractSseDelta)]
+pub fn extract_sse_delta(line: &str) -> Option<String> {
+    core_extract_sse_delta(line).into_string()
 }
 
 #[wasm_bindgen(js_name = healStreamJson)]

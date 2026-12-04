@@ -3,12 +3,14 @@ pub mod html_pda;
 pub mod json_pda;
 pub mod mermaid_pda;
 pub mod partitioner;
+pub mod sse;
 
 pub use discriminator::Modality;
 pub use html_pda::{heal_html, IncrementalHtmlPda};
 pub use json_pda::{heal_json, IncrementalJsonPda};
 pub use mermaid_pda::{heal_mermaid, IncrementalMermaidPda};
 pub use partitioner::partition_visual_spec;
+pub use sse::{extract_sse_delta, SseDelta};
 
 use serde::{Deserialize, Serialize};
 
@@ -118,6 +120,18 @@ impl IncrementalTransducer {
         self.active_modality = Modality::Markdown;
         self.active_inner = None;
         self.pending_line_prefix.clear();
+    }
+
+    /// Feeds a single raw Server-Sent Event (SSE) line from OpenAI, Anthropic, or Gemini streams.
+    ///
+    /// Ignores control frames (`event:`, `ping`, `thinking_delta`, `[DONE]`) and pushes extracted
+    /// content or tool-argument deltas directly into the incremental transducer.
+    pub fn push_sse_line(&mut self, line: &str) -> SseDelta {
+        let delta = extract_sse_delta(line);
+        if let Some(chunk) = delta.as_str() {
+            self.push_chunk(chunk);
+        }
+        delta
     }
 
     /// Feeds raw network/SSE bytes, safely buffering split UTF-8 codepoints across chunk boundaries.
