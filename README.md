@@ -105,6 +105,25 @@ let snapshot = transducer.snapshot();
 println!("{}", snapshot.reconstructed_markdown);
 ```
 
+### 4. New in `v1.1.0`: Frontier LLM SSE Stream Extraction & CLI (`polyglot-heal`)
+
+Feed raw Server-Sent Event (`data: ...`) lines directly from **OpenAI Chat Completions / Responses API**, **Anthropic Messages API** (auto-skipping `thinking_delta`), **Google Gemini `alt=sse`** (auto-skipping `thought: true`), or OpenAI-compatible `vLLM` / `SGLang` servers—available identically in Rust (`push_sse_line`), Python (`push_sse_line`, with `.pyi` type stubs), JS/WASM (`pushSseLine`), and the `polyglot-heal` CLI:
+
+```python
+import polyglot_stream_heal as psh
+
+tx = psh.IncrementalTransducer()
+tx.push_sse_line('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"```json\\n{\\"score\\":99"}}')
+tx.push_sse_line('data: {"type":"message_stop"}')
+print(tx.snapshot_markdown())
+```
+
+```bash
+cat openai_stream.sse | polyglot-heal --sse
+```
+
+See [`CHANGELOG.md`](CHANGELOG.md) for the full `v1.1.0` release notes.
+
 ---
 
 ## Citation
